@@ -1,7 +1,7 @@
 import Slider from 'rc-slider'
 import 'rc-slider/assets/index.css'
-import { useEffect, useState } from 'react'
-import { CopyToClipboard } from 'react-copy-to-clipboard'
+import { useState } from 'react'
+
 
 import Checkbox from '../Checkbox'
 
@@ -12,16 +12,89 @@ import refreshIcon from '../../assets/icons/refresh.svg'
 import './index.css'
 
 
+const generateSelectedType = (includeLowercase: boolean, includeUppercase: boolean, includeNumbers: boolean, includeSymbols: boolean): string => {
+  const typeSelected = [];
+
+
+  if (includeLowercase) {
+    const lowercaseChars = 'abcdefghijklmnopqrstuvwxyz';
+    typeSelected.push(lowercaseChars);
+
+  }
+  if (includeUppercase) {
+    const uppercaseChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    typeSelected.push(uppercaseChars);
+
+  }
+  if (includeNumbers) {
+    const numberChars = '0123456789';
+    typeSelected.push(numberChars);
+
+  }
+  if (includeSymbols) {
+    const symbolChars = '!@#$%^&*()_+~`|}{[]:;?><,./-=';
+    typeSelected.push(symbolChars);
+
+  }
+  if (!includeLowercase && !includeUppercase && !includeNumbers && !includeSymbols) {
+    const lowercaseChars = 'abcdefghijklmnopqrstuvwxyz';
+    typeSelected.push(lowercaseChars);
+
+  }
+  return typeSelected.join('');
+}
+
+
+const generatePassword = (length: number, includeLowercase: boolean, includeUppercase: boolean, includeNumbers: boolean, includeSymbols: boolean): string => {
+
+  const typeSelected = generateSelectedType(includeLowercase, includeUppercase, includeNumbers, includeSymbols);
+  let passwordArray: string[] = [];
+  for (let i = 0; i < length; i++) {
+    passwordArray.push(typeSelected[Math.floor(Math.random() * typeSelected.length)])
+  }
+  return passwordArray.join('');
+}
+
+
+const generateStrength = (password: string): "weak" | "medium" | "strong" => {
+  const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+  const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const numbers = '0123456789';
+  const symbols = '!@#$%^&*()_+~`|}{[]:;?><,./-=';
+
+  let hasLowercase = false;
+  let hasUppercase = false;
+  let hasNumbers = false;
+  let hasSymbols = false;
+  for (let char of password) {
+    if (lowercase.includes(char)) hasLowercase = true;
+    else if (uppercase.includes(char)) hasUppercase = true;
+    else if (numbers.includes(char)) hasNumbers = true;
+    else if (symbols.includes(char)) hasSymbols = true;
+  }
+  let score = 0;
+  if (password.length >= 8) score++;
+  if (password.length >= 12) score++;
+  if (hasLowercase) score++;
+  if (hasUppercase) score++;
+  if (hasNumbers) score++;
+  if (hasSymbols) score++;
+  if (score <= 2) return "weak";
+  else if (score <= 4) return "medium"
+  else return "strong";
+
+}
+
 
 const PasswordGenerator = () => {
-  const [password, setPassword] = useState<string>();
+  const [password, setPassword] = useState<string>("");
   const [passwordLength, setPasswordLength] = useState<number>(10);
   const [includeUppercase, setIncludeUppercase] = useState<boolean>(false);
   const [includeLowercase, setIncludeLowercase] = useState<boolean>(true);
   const [includeNumbers, setIncludeNumbers] = useState<boolean>(false);
   const [includeSymbols, setIncludeSymbols] = useState<boolean>(false);
   const [copyStatus, setCopyStatus] = useState<string>('Copy');
-  const [strength, setStrength] = useState<string>();
+  const [strength, setStrength] = useState<string>("");
   const onChangePasswordLength = (value: any) => {
     setPasswordLength(value)
   }
@@ -54,77 +127,13 @@ const PasswordGenerator = () => {
         setCopyStatus('Failed');
       });
   }
-  const generateSelectedType = (includeLowercase: boolean, includeUppercase: boolean, includeNumbers: boolean, includeSymbols: boolean) => {
-    const typeSelected = [];
 
 
-    if (includeLowercase) {
-      const lowercaseChars = 'abcdefghijklmnopqrstuvwxyz';
-      typeSelected.push(lowercaseChars);
-
-    }
-    if (includeUppercase) {
-      const uppercaseChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-      typeSelected.push(uppercaseChars);
-
-    }
-    if (includeNumbers) {
-      const numberChars = '0123456789';
-      typeSelected.push(numberChars);
-
-    }
-    if (includeSymbols) {
-      const symbolChars = '!@#$%^&*()_+~`|}{[]:;?><,./-=';
-      typeSelected.push(symbolChars);
-
-    }
-    if (!includeLowercase && !includeUppercase && !includeNumbers && !includeSymbols) {
-      const lowercaseChars = 'abcdefghijklmnopqrstuvwxyz';
-      typeSelected.push(lowercaseChars);
-
-    }
-    return typeSelected.join('');
-  }
-  const generatPassword = (length: number) => {
-    const typeSelected = generateSelectedType(includeLowercase, includeUppercase, includeNumbers, includeSymbols);
-    let passwordArray: string[] = [];
-    for (let i = 0; i < length; i++) {
-      passwordArray.push(typeSelected[Math.floor(Math.random() * typeSelected.length)])
-    }
-    return passwordArray.join('');
-  }
-  const generateStrength = (password: string) => {
-    const lowercase = 'abcdefghijklmnopqrstuvwxyz';
-    const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    const numbers = '0123456789';
-    const symbols = '!@#$%^&*()_+~`|}{[]:;?><,./-=';
-
-    let hasLowercase = false;
-    let hasUppercase = false;
-    let hasNumbers = false;
-    let hasSymbols = false;
-    for (let char of password) {
-      if (lowercase.includes(char)) hasLowercase = true;
-      else if (uppercase.includes(char)) hasUppercase = true;
-      else if (numbers.includes(char)) hasNumbers = true;
-      else if (symbols.includes(char)) hasSymbols = true;
-    }
-    let score = 0;
-    if (password.length >= 8) score++;
-    if (password.length >= 12) score++;
-    if (hasLowercase) score++;
-    if (hasUppercase) score++;
-    if (hasNumbers) score++;
-    if (hasSymbols) score++;
-    if (score <= 2) return "weak";
-    else if (score <= 4) return "medium"
-    else return "strong";
-
-  }
 
 
   const handleRefresh = () => {
-    const newPassword = generatPassword(passwordLength);
+    const newPassword = generatePassword(passwordLength, includeLowercase, includeUppercase, includeNumbers, includeSymbols);
+
     setPassword(newPassword);
     const newStrength = generateStrength(newPassword);
     setStrength(newStrength);
